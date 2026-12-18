@@ -1,0 +1,47 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-08-01/subscriptionDeploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {},
+  "variables": {
+    "offerName": "ECfOS GmbH - Monitoring (read-only)",
+    "offerDescription": "Read-only access for ECfOS Cloud Monitoring: metrics, health, backup status, alerts and activity log. No changes can be made.",
+    "managedByTenantId": "57f70037-c160-47a9-aeb9-9af224b80042",
+    "monitoringGroupId": "838d69aa-7e95-4d93-bfe8-976b283b9648",
+    "readerRoleId": "acdd72a7-3385-48ef-bd42-f606fba81ae7",
+    "registrationName": "[guid(variables('offerName'))]",
+    "assignmentName": "[guid(variables('offerName'), subscription().subscriptionId)]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.ManagedServices/registrationDefinitions",
+      "apiVersion": "2022-10-01",
+      "name": "[variables('registrationName')]",
+      "properties": {
+        "registrationDefinitionName": "[variables('offerName')]",
+        "description": "[variables('offerDescription')]",
+        "managedByTenantId": "[variables('managedByTenantId')]",
+        "authorizations": [
+          {
+            "principalId": "[variables('monitoringGroupId')]",
+            "principalIdDisplayName": "ECfOS Cloud Monitoring - read-only",
+            "roleDefinitionId": "[variables('readerRoleId')]"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.ManagedServices/registrationAssignments",
+      "apiVersion": "2022-10-01",
+      "name": "[variables('assignmentName')]",
+      "dependsOn": [
+        "[subscriptionResourceId('Microsoft.ManagedServices/registrationDefinitions', variables('registrationName'))]"
+      ],
+      "properties": {
+        "registrationDefinitionId": "[subscriptionResourceId('Microsoft.ManagedServices/registrationDefinitions', variables('registrationName'))]"
+      }
+    }
+  ],
+  "outputs": {
+    "offerName": { "type": "string", "value": "[variables('offerName')]" }
+  }
+}

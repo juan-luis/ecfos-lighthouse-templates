@@ -1,0 +1,100 @@
+{
+ "$schema": "https://schema.management.azure.com/schemas/2019-08-01/subscriptionDeploymentTemplate.json#",
+ "contentVersion": "1.0.0.0",
+ "parameters": {},
+ "variables": {
+  "mspOfferName": "ECfOS GmbH - MSP Delegation",
+  "mspOfferDescription": "Managed Cloud Services by ECfOS GmbH",
+  "mspRegistrationName": "[guid(variables('mspOfferName'))]",
+  "mspAssignmentName": "[guid(variables('mspOfferName'))]",
+  "managedByTenantId": "57f70037-c160-47a9-aeb9-9af224b80042",
+  "authorizations": [
+   {
+    "principalId": "34df1d21-c42b-4e7a-aafb-44d9b06315cc",
+    "roleDefinitionId": "acdd72a7-3385-48ef-bd42-f606fba81ae7",
+    "principalIdDisplayName": "ECfOS Support - Azure_Lighthouse"
+   },
+   {
+    "principalId": "34df1d21-c42b-4e7a-aafb-44d9b06315cc",
+    "roleDefinitionId": "fa23ad8b-c56e-40d8-ac0c-ce449e1d2c64",
+    "principalIdDisplayName": "ECfOS Support - Azure_Lighthouse"
+   },
+   {
+    "principalId": "34df1d21-c42b-4e7a-aafb-44d9b06315cc",
+    "roleDefinitionId": "cfd33db0-3dd1-45e3-aa9d-cdbdf3b6f24e",
+    "principalIdDisplayName": "ECfOS Support - Azure_Lighthouse"
+   },
+   {
+    "principalId": "34df1d21-c42b-4e7a-aafb-44d9b06315cc",
+    "roleDefinitionId": "43d0d8ad-25c7-4714-9337-8ba259a9fe05",
+    "principalIdDisplayName": "ECfOS Support - Azure_Lighthouse"
+   },
+   {
+    "principalId": "34df1d21-c42b-4e7a-aafb-44d9b06315cc",
+    "roleDefinitionId": "91c1777a-f3dc-4fae-b103-61d183457e46",
+    "principalIdDisplayName": "ECfOS Support - Azure_Lighthouse"
+   }
+  ],
+  "eligibleAuthorizations": [
+   {
+    "justInTimeAccessPolicy": {
+     "multiFactorAuthProvider": "Azure",
+     "maximumActivationDuration": "PT8H",
+     "managedByTenantApprovers": []
+    },
+    "principalId": "34df1d21-c42b-4e7a-aafb-44d9b06315cc",
+    "principalIdDisplayName": "ECfOS Support - Azure_Lighthouse",
+    "roleDefinitionId": "b24988ac-6180-42a0-ab88-20f7382dd24c"
+   },
+   {
+    "justInTimeAccessPolicy": {
+     "multiFactorAuthProvider": "Azure",
+     "maximumActivationDuration": "PT8H",
+     "managedByTenantApprovers": []
+    },
+    "principalId": "34df1d21-c42b-4e7a-aafb-44d9b06315cc",
+    "principalIdDisplayName": "ECfOS Support - Azure_Lighthouse",
+    "roleDefinitionId": "c12c1c16-33a1-487b-954d-41c89c60f349"
+   }
+  ]
+ },
+ "resources": [
+  {
+   "type": "Microsoft.ManagedServices/registrationDefinitions",
+   "apiVersion": "2020-02-01-preview",
+   "name": "[variables('mspRegistrationName')]",
+   "properties": {
+    "registrationDefinitionName": "[variables('mspOfferName')]",
+    "description": "[variables('mspOfferDescription')]",
+    "managedByTenantId": "[variables('managedByTenantId')]",
+    "authorizations": "[variables('authorizations')]",
+    "eligibleAuthorizations": "[variables('eligibleAuthorizations')]"
+   }
+  },
+  {
+   "type": "Microsoft.ManagedServices/registrationAssignments",
+   "apiVersion": "2020-02-01-preview",
+   "name": "[variables('mspAssignmentName')]",
+   "dependsOn": [
+    "[resourceId('Microsoft.ManagedServices/registrationDefinitions/', variables('mspRegistrationName'))]"
+   ],
+   "properties": {
+    "registrationDefinitionId": "[resourceId('Microsoft.ManagedServices/registrationDefinitions/', variables('mspRegistrationName'))]"
+   }
+  }
+ ],
+ "outputs": {
+  "mspOfferName": {
+   "type": "string",
+   "value": "[concat('Managed by', ' ', variables('mspOfferName'))]"
+  },
+  "authorizations": {
+   "type": "array",
+   "value": "[variables('authorizations')]"
+  },
+  "eligibleAuthorizations": {
+   "type": "array",
+   "value": "[variables('eligibleAuthorizations')]"
+  }
+ }
+}
